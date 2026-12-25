@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Modelo del Semielipsoide Eutímico — Antonio De Angelis</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografía Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Three.js para visualización 3D interactiva -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            accent: {
+              DEFAULT: '#184472',
+              light: '#245d99',
+              dark: '#102e4e',
+              soft: '#eaf1f8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script>
+    // Aplicar tema guardado o preferencia del sistema antes de pintar la página
+    (function () {
+      const saved = localStorage.getItem('euthymic-theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+  <style>
+    /* Estilos suaves para sliders personalizados */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+    .dark input[type="range"] {
+      background: #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #184472;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(24, 68, 114, 0.35);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    .dark input[type="range"]::-webkit-slider-thumb {
+      background: #38bdf8;
+      border-color: #0f172a;
+      box-shadow: 0 2px 8px rgba(56, 189, 248, 0.4);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"].slider-emerald::-webkit-slider-thumb { background: #059669; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35); }
+    .dark input[type="range"].slider-emerald::-webkit-slider-thumb { background: #34d399; }
+    input[type="range"].slider-amber::-webkit-slider-thumb { background: #d97706; box-shadow: 0 2px 6px rgba(217, 119, 6, 0.35); }
+    .dark input[type="range"].slider-amber::-webkit-slider-thumb { background: #fbbf24; }
+    input[type="range"].slider-slate::-webkit-slider-thumb { background: #334155; box-shadow: 0 2px 6px rgba(51, 65, 85, 0.35); }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #184472;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(24, 68, 114, 0.35);
+      cursor: pointer;
+    }
+    .dark input[type="range"]::-moz-range-thumb {
+      background: #38bdf8;
+      border-color: #0f172a;
+    }
+    input[type="range"].slider-emerald::-moz-range-thumb { background: #059669; }
+    .dark input[type="range"].slider-emerald::-moz-range-thumb { background: #34d399; }
+    input[type="range"].slider-amber::-moz-range-thumb { background: #d97706; }
+    .dark input[type="range"].slider-amber::-moz-range-thumb { background: #fbbf24; }
+
+    /* Cursor de rotación 3D */
+    #threeContainer {
+      cursor: grab;
+      touch-action: none;
+    }
+    #threeContainer:active {
+      cursor: grabbing;
+    }
+
+    /* Fondo de cuadrícula sutil para el encabezado */
+    .scientific-bg {
+      background-image: radial-gradient(rgba(24, 68, 114, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .dark .scientific-bg {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Encabezado principal -->
+  <header class="scientific-bg bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-colors duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col items-center text-center gap-4">
+        <div class="flex flex-col items-center">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-soft dark:bg-sky-500/15 text-accent dark:text-sky-300 text-xs font-semibold tracking-wide whitespace-nowrap mb-2">
+            <span>Modelo Geométrico de Regulación Emocional</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-accent-dark dark:text-white">
+            El Modelo del Semielipsoide Eutímico
+          </h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5 max-w-2xl mx-auto">
+            Simulador interactivo por <strong class="text-slate-800 dark:text-slate-200">Antonio De Angelis</strong>. Evalúa en tiempo real si un episodio <span class="font-mono text-accent dark:text-sky-400">(t, e, Δτ)</span> permanece dentro de tu región personal de equilibrio.
+          </p>
+        </div>
+
+        <!-- Botones rápidos de casos del paper + Toggle Dark Mode -->
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">Casos del paper:</span>
+          <button
+            id="btnCaseA"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-300 transition shadow-sm"
+          >
+            Persona A · Esferoide (I = 1.16)
+          </button>
+          <button
+            id="btnCaseB"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition shadow-sm"
+          >
+            Persona B · Elipsoide (I = 0.66)
+          </button>
+          <button
+            id="btnResetValues"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition"
+            title="Restablecer a=b=c=5 y t=e=Δτ=0"
+          >
+            Resetear
+          </button>
+          <button
+            id="btnReset"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+            title="Restablecer vista 3D"
+          >
+            Centrar 3D
+          </button>
+          <button
+            id="btnTheme"
+            type="button"
+            aria-label="Cambiar entre modo claro y oscuro"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-700 dark:hover:bg-white transition shadow-sm"
+          >
+            <svg id="iconSun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+            </svg>
+            <svg id="iconMoon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"></path>
+            </svg>
+            <span id="themeLabel">Oscuro</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Panel de resultado destacado (KPI + desglose + badge) -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 transition-colors duration-200">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Índice I en grande -->
+        <div class="lg:col-span-4 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-100 dark:border-slate-800 pb-4 lg:pb-0 lg:pr-6">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Índice de Carga Eutímica</span>
+            <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap shrink-0 bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30">
+              <span id="statusDot" class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+              <span id="statusText">Fuera de equilibrio</span>
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span class="text-xl sm:text-2xl font-mono font-semibold text-slate-400 dark:text-slate-500 whitespace-nowrap">I =</span>
+            <span id="indexValue" class="text-5xl sm:text-6xl font-mono font-extrabold text-slate-900 dark:text-white tracking-tight">1.16</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400 ml-1 whitespace-nowrap">/ umbral ≤ 1.00</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-3">
+            <div id="indexBar" class="h-full bg-rose-500 transition-all duration-150 rounded-full" style="width: 100%;"></div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">Capacidad (a+b+c):</span>
+            <span id="capacity30Badge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 bg-accent-soft dark:bg-sky-500/15 text-accent dark:text-sky-300">
+              15.0 / 30
+            </span>
+          </div>
+          <div class="mt-2 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">Espectro afectivo:</span>
+            <span id="spectrumLabel" class="text-xs font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300">
+              Subdepresión
+            </span>
+          </div>
+          <p id="statusHint" class="text-xs text-slate-500 dark:text-slate-400 mt-2">
+            La suma combinada supera la capacidad de regulación personal (I &gt; 1).
+          </p>
+        </div>
+
+        <!-- Desglose por eje -->
+        <div class="lg:col-span-5 space-y-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Aporte de cada eje a la carga total</h2>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium text-slate-700 dark:text-slate-300">Tranquilidad <span class="font-mono text-accent dark:text-sky-400">(t² / a²)</span></span>
+              <span id="contribTLabel" class="font-mono font-semibold text-slate-700 dark:text-slate-200">0.64 (55%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="barT" class="h-full bg-accent dark:bg-sky-500 rounded-full transition-all duration-150" style="width: 55%;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium text-slate-700 dark:text-slate-300">Estado emocional <span class="font-mono text-emerald-700 dark:text-emerald-400">(e² / b²)</span></span>
+              <span id="contribELabel" class="font-mono font-semibold text-slate-700 dark:text-slate-200">0.36 (31%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="barE" class="h-full bg-emerald-600 dark:bg-emerald-400 rounded-full transition-all duration-150" style="width: 31%;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium text-slate-700 dark:text-slate-300">Duración <span class="font-mono text-amber-700 dark:text-amber-400">(Δτ² / c²)</span></span>
+              <span id="contribTauLabel" class="font-mono font-semibold text-slate-700 dark:text-slate-200">0.16 (14%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="barTau" class="h-full bg-amber-500 dark:bg-amber-400 rounded-full transition-all duration-150" style="width: 14%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ecuación en vivo -->
+        <div class="lg:col-span-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Ecuación actual</div>
+          <div id="formulaLive" class="font-mono text-xs text-slate-700 dark:text-slate-300 leading-relaxed break-words">
+            I = (-4)²/5² + (-3)²/5² + 2²/5²<br />
+            I = 0.64 + 0.36 + 0.16 = <strong>1.16</strong>
+          </div>
+          <div class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1"></span>≤ 1.0 Eutimia ·
+            <span class="inline-block w-2 h-2 rounded-full bg-amber-400 mx-1"></span>0.85–1.0 Borde ·
+            <span class="inline-block w-2 h-2 rounded-full bg-rose-500 mx-1"></span>&gt; 1 Fuera
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid principal: Visualizaciones + Controles -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Columna izquierda: Controles de calibración y episodio -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- 1. Calibración personal (semiejes a, b, c) -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 transition-colors duration-200">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <h2 class="text-base font-bold text-accent-dark dark:text-white">1. Calibración personal (semiejes a, b, c)</h2>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="calTotal30" class="text-[11px] font-mono whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2 py-0.5 rounded-md font-semibold">15.0 / 30</span>
+              <span class="text-[11px] font-mono whitespace-nowrap bg-accent-soft dark:bg-sky-500/15 text-accent dark:text-sky-300 px-2 py-0.5 rounded-md font-semibold">0 – 10</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">
+            Define tu margen máximo tolerable en cada eje suponiendo que los otros dos están en <span class="font-mono">0</span>. Anclas equidistantes en <span class="font-mono">0, 2.5, 5, 7.5, 10</span>.
+          </p>
+
+          <div class="space-y-5">
+            <!-- Semieje a -->
+            <div>
+              <div class="flex items-center justify-between gap-2 text-sm mb-1">
+                <label for="calA" class="font-semibold text-slate-700 dark:text-slate-200">Tranquilidad (<span class="font-mono">a</span>)</label>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span id="anchorA" class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">Medio (estrés cotidiano)</span>
+                  <span id="valA" class="font-mono font-bold text-accent dark:text-sky-400 w-8 text-right">5.0</span>
+                </div>
+              </div>
+              <input id="calA" type="range" min="0" max="10" step="0.5" value="5" class="w-full" />
+              <div class="flex justify-between gap-1 mt-1.5">
+                <button type="button" data-target="calA" data-val="0" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-accent-soft dark:hover:bg-sky-500/20">0</button>
+                <button type="button" data-target="calA" data-val="2.5" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-accent-soft dark:hover:bg-sky-500/20">2.5</button>
+                <button type="button" data-target="calA" data-val="5" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-accent-soft dark:hover:bg-sky-500/20">5</button>
+                <button type="button" data-target="calA" data-val="7.5" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-accent-soft dark:hover:bg-sky-500/20">7.5</button>
+                <button type="button" data-target="calA" data-val="10" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-accent-soft dark:hover:bg-sky-500/20">10</button>
+              </div>
+            </div>
+
+            <!-- Semieje b -->
+            <div>
+              <div class="flex items-center justify-between gap-2 text-sm mb-1">
+                <label for="calB" class="font-semibold text-slate-700 dark:text-slate-200">Emoción (<span class="font-mono">b</span>)</label>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span id="anchorB" class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">Medio (normales)</span>
+                  <span id="valB" class="font-mono font-bold text-emerald-700 dark:text-emerald-400 w-8 text-right">5.0</span>
+                </div>
+              </div>
+              <input id="calB" type="range" min="0" max="10" step="0.5" value="5" class="w-full slider-emerald" />
+              <div class="flex justify-between gap-1 mt-1.5">
+                <button type="button" data-target="calB" data-val="0" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/20">0</button>
+                <button type="button" data-target="calB" data-val="2.5" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/20">2.5</button>
+                <button type="button" data-target="calB" data-val="5" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/20">5</button>
+                <button type="button" data-target="calB" data-val="7.5" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/20">7.5</button>
+                <button type="button" data-target="calB" data-val="10" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/20">10</button>
+              </div>
+            </div>
+
+            <!-- Semieje c -->
+            <div>
+              <div class="flex items-center justify-between gap-2 text-sm mb-1">
+                <label for="calC" class="font-semibold text-slate-700 dark:text-slate-200">Duración (<span class="font-mono">c</span>)</label>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span id="anchorC" class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">Medio (1 día)</span>
+                  <span id="valC" class="font-mono font-bold text-amber-700 dark:text-amber-400 w-8 text-right">5.0</span>
+                </div>
+              </div>
+              <input id="calC" type="range" min="0" max="10" step="0.5" value="5" class="w-full slider-amber" />
+              <div class="flex justify-between gap-1 mt-1.5">
+                <button type="button" data-target="calC" data-val="0" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-500/20">0</button>
+                <button type="button" data-target="calC" data-val="2.5" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-500/20">2.5</button>
+                <button type="button" data-target="calC" data-val="5" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-500/20">5</button>
+                <button type="button" data-target="calC" data-val="7.5" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-500/20">7.5</button>
+                <button type="button" data-target="calC" data-val="10" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-500/20">10</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Evaluación del episodio actual -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 transition-colors duration-200">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <h2 class="text-base font-bold text-accent-dark dark:text-white">2. Episodio actual (t, e, Δτ)</h2>
+            <span class="text-[11px] font-mono whitespace-nowrap shrink-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-md font-semibold">Tiempo real</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">
+            Ajusta las coordenadas del episodio para observar su posición dentro o fuera del semielipsoide.
+          </p>
+
+          <div class="space-y-5">
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <label for="epT" class="font-semibold text-slate-700 dark:text-slate-200">Tranquilidad (<span class="font-mono">t</span>)</label>
+                <span id="valT" class="font-mono font-bold text-accent dark:text-sky-400">0.0</span>
+              </div>
+              <input id="epT" type="range" min="-10" max="10" step="0.5" value="0" class="w-full" />
+              <div class="grid grid-cols-3 items-center text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                <span class="text-left">−10 Nervioso</span><span class="text-center">0 Neutro</span><span class="text-right">+10 Relajado</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <label for="epE" class="font-semibold text-slate-700 dark:text-slate-200">Estado emocional (<span class="font-mono">e</span>)</label>
+                <span id="valE" class="font-mono font-bold text-emerald-700 dark:text-emerald-400">0.0</span>
+              </div>
+              <input id="epE" type="range" min="-10" max="10" step="0.5" value="0" class="w-full slider-emerald" />
+              <div class="grid grid-cols-3 items-center text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                <span id="epENegLabel" class="text-left">−10 Depresión</span><span class="text-center">0 Neutro</span><span id="epEPosLabel" class="text-right">+10 Manía</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <label for="epTau" class="font-semibold text-slate-700 dark:text-slate-200">Duración (<span class="font-mono">Δτ ≥ 0</span>)</label>
+                <span id="valTau" class="font-mono font-bold text-amber-700 dark:text-amber-400">0.0</span>
+              </div>
+              <input id="epTau" type="range" min="0" max="10" step="0.5" value="0" class="w-full slider-amber" />
+              <div class="grid grid-cols-3 items-center text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                <span class="text-left">0 Puntual</span><span class="text-center">5 Medio</span><span class="text-right">10 Muy largo</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Columna derecha: Visualización 3D y Corte 2D -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Visualización 3D interactiva -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 transition-colors duration-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-accent-dark dark:text-white">Semielipsoide eutímico 3D (Δτ ≥ 0)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Arrastra con el ratón o el dedo para rotar el sólido.</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-accent/60 dark:bg-sky-400/70"></span> Cúpula <span class="font-mono">I ≤ 1</span></span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Episodio</span>
+            </div>
+          </div>
+          <div id="threeContainer" class="w-full h-72 sm:h-80 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-hidden relative"></div>
+        </section>
+
+        <!-- Gráfico 2D: Corte transversal (t, e) -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 transition-colors duration-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-accent-dark dark:text-white">Corte transversal (t, e) para el Δτ actual</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Línea discontinua: elipse base (<span class="font-mono">Δτ = 0</span>). Área sombreada: margen efectivo disponible.
+              </p>
+            </div>
+            <span id="sliceInfo" class="text-xs font-mono whitespace-nowrap shrink-0 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2.5 py-1 rounded-lg font-semibold">
+              Δτ = 2.0
+            </span>
+          </div>
+          <div class="w-full flex justify-center bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2">
+            <canvas id="sliceCanvas" class="w-full max-w-[560px] h-[290px] block"></canvas>
+          </div>
+          <div id="legendPills" class="flex flex-wrap items-center justify-center gap-1.5 mt-3 text-[11px] font-medium">
+            <span data-legend="depresion" class="legend-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-600/15 text-blue-800 dark:text-blue-300 border border-blue-500/35 transition-all duration-150">
+              <span class="w-2 h-2 rounded-full bg-blue-600"></span>Depresión <span class="font-mono text-[10px] opacity-80">&gt;2.25</span>
+            </span>
+            <span data-legend="subdepresion" class="legend-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25 transition-all duration-150">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span>Subdepresión <span class="font-mono text-[10px] opacity-80">1–2.25</span>
+            </span>
+            <span data-legend="eutimia" class="legend-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 transition-all duration-150">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>Eutimia <span class="font-mono text-[10px] opacity-80">≤1.0</span>
+            </span>
+            <span data-legend="limite" class="legend-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 transition-all duration-150">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>Límite eutímico <span class="font-mono text-[10px] opacity-80">0.85–1</span>
+            </span>
+            <span data-legend="hipomania" class="legend-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-500/10 text-orange-700 dark:text-orange-300 border border-orange-500/25 transition-all duration-150">
+              <span class="w-2 h-2 rounded-full bg-orange-500"></span>Hipomanía <span class="font-mono text-[10px] opacity-80">1–2.25</span>
+            </span>
+            <span data-legend="mania" class="legend-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/35 transition-all duration-150">
+              <span class="w-2 h-2 rounded-full bg-red-600"></span>Manía <span class="font-mono text-[10px] opacity-80">&gt;2.25</span>
+            </span>
+          </div>
+        </section>
+
+        <!-- Tabla separada de porcentajes de posibilidad por estado -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 transition-colors duration-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-accent-dark dark:text-white">Probabilidad estimada por estado</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Distribución dinámica según <span class="font-mono">I</span> y el signo de <span class="font-mono">e</span>. Los estados descartados (<span class="font-mono">0%</span>) se atenúan automáticamente.
+              </p>
+            </div>
+            <span class="text-[11px] font-mono whitespace-nowrap shrink-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2.5 py-1 rounded-lg font-semibold">
+              Suma = 100%
+            </span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th class="py-2 pr-3 font-semibold">Estado</th>
+                  <th class="py-2 px-3 font-semibold w-full">Posibilidad</th>
+                  <th class="py-2 pl-3 font-semibold text-right whitespace-nowrap">%</th>
+                  <th class="py-2 pl-3 font-semibold text-right whitespace-nowrap">Estado actual</th>
+                </tr>
+              </thead>
+              <tbody id="probTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                <!-- Se rellena dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-6 transition-colors duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <div>
+        <strong class="text-slate-700 dark:text-slate-200">El Modelo del Semielipsoide Eutímico</strong> · Antonio De Angelis
+      </div>
+      <div class="text-center sm:text-right font-mono text-[11px] text-slate-500 dark:text-slate-400">
+        t²/a² + e²/b² + (Δτ)²/c² ≤ 1 &nbsp;|&nbsp; Δτ ≥ 0 &nbsp;|&nbsp; Capacidad regulatoria compartida
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. Estado, tema y referencias del DOM
+    // =========================================================================
+    function isDarkMode() {
+      return document.documentElement.classList.contains('dark');
+    }
+
+    function updateThemeButtonLabel() {
+      const lbl = document.getElementById('themeLabel');
+      if (lbl) lbl.textContent = isDarkMode() ? 'Claro' : 'Oscuro';
+    }
+
+    const inputs = {
+      calA: document.getElementById('calA'),
+      calB: document.getElementById('calB'),
+      calC: document.getElementById('calC'),
+      epT: document.getElementById('epT'),
+      epE: document.getElementById('epE'),
+      epTau: document.getElementById('epTau'),
+    };
+
+    const ANCHOR_LABELS = {
+      a: [
+        { max: 1.25, text: 'Ningún margen' },
+        { max: 3.75, text: 'Bajo (tensión leve)' },
+        { max: 6.25, text: 'Medio (estrés cotidiano)' },
+        { max: 8.75, text: 'Alto (funcional activado)' },
+        { max: 10.1, text: 'Muy alto (calma basal)' },
+      ],
+      b: [
+        { max: 1.25, text: 'Ningún margen' },
+        { max: 3.75, text: 'Bajo (cambios ligeros)' },
+        { max: 6.25, text: 'Medio (normales)' },
+        { max: 8.75, text: 'Alto (picos fuertes)' },
+        { max: 10.1, text: 'Muy alto (amortiguación)' },
+      ],
+      c: [
+        { max: 1.25, text: 'Casi nada (min)' },
+        { max: 3.75, text: 'Poco (horas)' },
+        { max: 6.25, text: 'Medio (1 día)' },
+        { max: 8.75, text: 'Largo (días)' },
+        { max: 10.1, text: 'Muy largo (sem+)' },
+      ],
+    };
+
+    function getAnchorText(axis, val) {
+      return ANCHOR_LABELS[axis].find(item => val <= item.max).text;
+    }
+
+    function getStateColor(index) {
+      if (index > 1) return { hex: 0xe11d48, css: '#e11d48', label: 'Fuera de equilibrio', hint: 'La suma combinada supera la capacidad de regulación personal (I > 1).' };
+      if (index >= 0.85) return { hex: 0x059669, css: '#059669', label: 'En equilibrio (al límite)', hint: 'Sigues dentro de la zona eutímica (I ≤ 1), pero cerca de la frontera (0.85–1.0).' };
+      return { hex: 0x059669, css: '#059669', label: 'En equilibrio', hint: 'El episodio permanece cómodamente dentro de la zona eutímica (I < 0.85).' };
+    }
+
+    function getAffectiveSpectrum(index, eVal) {
+      if (index <= 1.0) return { key: 'eutimia', label: 'Eutimia', cls: 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' };
+      if (eVal >= 0) {
+        if (index <= 2.25) return { key: 'hipomania', label: 'Hipomanía', cls: 'bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300' };
+        return { key: 'mania', label: 'Manía', cls: 'bg-red-100 dark:bg-red-500/25 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-500/40' };
+      } else {
+        if (index <= 2.25) return { key: 'subdepresion', label: 'Subdepresión', cls: 'bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300' };
+        return { key: 'depresion', label: 'Depresión', cls: 'bg-blue-100 dark:bg-blue-600/25 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-500/40' };
+      }
+    }
+
+    function computeStateProbabilities(index, eVal) {
+      // Ponderación suave por proximidad al rango de I y dirección del signo de e
+      const gauss = (x, mu, sigma) => Math.exp(-0.5 * Math.pow((x - mu) / sigma, 2));
+      const posWeight = 1 / (1 + Math.exp(-2.2 * eVal)); // ~1 si e > 0, ~0 si e < 0
+      const negWeight = 1 - posWeight;
+
+      const raw = {
+        eutimia: index <= 1.0 ? 1.0 : gauss(index, 0.9, 0.28),
+        hipomania: posWeight * (index > 1.0 && index <= 2.6 ? gauss(index, 1.55, 0.48) : 0),
+        mania: posWeight * (index > 1.75 ? 1 / (1 + Math.exp(-3.8 * (index - 2.25))) * 1.15 : 0),
+        subdepresion: negWeight * (index > 1.0 && index <= 2.6 ? gauss(index, 1.55, 0.48) : 0),
+        depresion: negWeight * (index > 1.75 ? 1 / (1 + Math.exp(-3.8 * (index - 2.25))) * 1.15 : 0),
+      };
+
+      // Reducir valores residuales despreciables a 0 para que desaparezcan los estados imposibles
+      Object.keys(raw).forEach(k => {
+        if (raw[k] < 0.035) raw[k] = 0;
+      });
+
+      const sum = Object.values(raw).reduce((acc, v) => acc + v, 0) || 1;
+      const pcts = {};
+      Object.keys(raw).forEach(k => {
+        pcts[k] = Math.round((raw[k] / sum) * 100);
+      });
+      // Ajuste de redondeo para asegurar suma exacta = 100%
+      const pctSum = Object.values(pcts).reduce((acc, v) => acc + v, 0);
+      const maxKey = Object.keys(pcts).reduce((a, b) => (pcts[a] >= pcts[b] ? a : b));
+      pcts[maxKey] += (100 - pctSum);
+      return pcts;
+    }
+
+    function updateLegendAndProbTable(index, eVal, activeKey) {
+      // 1. Resaltar en la leyenda dónde estás ahora y atenuar los demás
+      document.querySelectorAll('#legendPills .legend-pill').forEach(pill => {
+        const key = pill.dataset.legend;
+        if (key === activeKey) {
+          pill.classList.add('ring-2', 'ring-offset-1', 'ring-slate-900', 'dark:ring-white', 'dark:ring-offset-slate-900', 'font-bold', 'scale-105', 'opacity-100');
+          pill.classList.remove('opacity-40');
+        } else {
+          pill.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-900', 'dark:ring-white', 'dark:ring-offset-slate-900', 'font-bold', 'scale-105', 'opacity-100');
+          pill.classList.add('opacity-40');
+        }
+      });
+
+      // 2. Renderizar tabla de probabilidades
+      const pcts = computeStateProbabilities(index, eVal);
+      const rows = [
+        { key: 'depresion', label: 'Depresión', bar: 'bg-blue-600', dot: 'bg-blue-600' },
+        { key: 'subdepresion', label: 'Subdepresión', bar: 'bg-sky-400', dot: 'bg-sky-400' },
+        { key: 'eutimia', label: 'Eutimia', bar: 'bg-emerald-500', dot: 'bg-emerald-500' },
+        { key: 'hipomania', label: 'Hipomanía', bar: 'bg-orange-500', dot: 'bg-orange-500' },
+        { key: 'mania', label: 'Manía', bar: 'bg-red-600', dot: 'bg-red-600' },
+      ];
+
+      const tbody = document.getElementById('probTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = rows.map(r => {
+        const p = pcts[r.key];
+        const isCurrent = r.key === activeKey || (activeKey === 'limite' && ((eVal >= 0 && r.key === 'hipomania') || (eVal < 0 && r.key === 'subdepresion')));
+        const rowCls = p === 0 ? 'opacity-35' : 'opacity-100';
+        const statusTag = isCurrent
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900">Aquí</span>`
+          : (p === 0
+              ? `<span class="text-[10px] text-slate-400 dark:text-slate-500">Descartado</span>`
+              : `<span class="text-[10px] text-slate-500 dark:text-slate-400">Posible</span>`);
+        return `
+          <tr class="${rowCls} transition-opacity duration-150">
+            <td class="py-2 pr-3 font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">
+              <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${r.dot}"></span>${r.label}</span>
+            </td>
+            <td class="py-2 px-3">
+              <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${r.bar} rounded-full transition-all duration-150" style="width: ${p}%;"></div>
+              </div>
+            </td>
+            <td class="py-2 pl-3 font-mono font-bold text-right ${p === 0 ? 'text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">${p}%</td>
+            <td class="py-2 pl-3 text-right whitespace-nowrap">${statusTag}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 2. Escena 3D interactiva (Three.js)
+    // =========================================================================
+    const threeContainer = document.getElementById('threeContainer');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(isDarkMode() ? 0x020617 : 0xf8fafc);
+
+    const camera = new THREE.PerspectiveCamera(
+      42,
+      (threeContainer.clientWidth || 600) / (threeContainer.clientHeight || 320),
+      0.1,
+      200
+    );
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(threeContainer.clientWidth || 600, threeContainer.clientHeight || 320);
+    threeContainer.appendChild(renderer.domElement);
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+    scene.add(ambientLight);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
+    dirLight.position.set(14, 22, 16);
+    scene.add(dirLight);
+
+    let gridHelper = new THREE.GridHelper(22, 22, 0xcbd5e1, 0xe2e8f0);
+    gridHelper.position.y = 0;
+    scene.add(gridHelper);
+
+    function createAxisLine(start, end, color) {
+      const geo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(...start),
+        new THREE.Vector3(...end),
+      ]);
+      return new THREE.Line(geo, new THREE.LineBasicMaterial({ color }));
+    }
+
+    const axisTLine = createAxisLine([-11, 0, 0], [11, 0, 0], 0x184472); scene.add(axisTLine); // t
+    const axisELine = createAxisLine([0, 0, -11], [0, 0, 11], 0x059669); scene.add(axisELine); // e
+    const axisTauLine = createAxisLine([0, 0, 0], [0, 11, 0], 0xd97706); scene.add(axisTauLine); // Δτ
+
+    function makeTextSprite(text, color) {
+      const c = document.createElement('canvas');
+      c.width = 160;
+      c.height = 64;
+      const g = c.getContext('2d');
+      g.font = 'bold 34px Inter, sans-serif';
+      g.fillStyle = color;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(text, 80, 32);
+      const tex = new THREE.CanvasTexture(c);
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+      sprite.scale.set(3.2, 1.3, 1);
+      return sprite;
+    }
+
+    let lblT = makeTextSprite('t', '#184472'); lblT.position.set(11.8, 0.2, 0); scene.add(lblT);
+    let lblE = makeTextSprite('e', '#059669'); lblE.position.set(0, 0.2, 11.8); scene.add(lblE);
+    let lblTau = makeTextSprite('Δτ ≥ 0', '#b45309'); lblTau.position.set(0, 11.8, 0); scene.add(lblTau);
+
+    // Semielipsoide (cúpula translúcida + malla)
+    const hemiGeo = new THREE.SphereGeometry(1, 36, 20, 0, Math.PI * 2, 0, Math.PI / 2);
+    const hemiMat = new THREE.MeshPhongMaterial({
+      color: 0x184472,
+      transparent: true,
+      opacity: 0.22,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const hemiMesh = new THREE.Mesh(hemiGeo, hemiMat);
+    scene.add(hemiMesh);
+
+    const wireMat = new THREE.MeshBasicMaterial({
+      color: 0x184472,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.14,
+    });
+    const hemiWire = new THREE.Mesh(hemiGeo, wireMat);
+    scene.add(hemiWire);
+
+    // Elipse base en Δτ = 0
+    const basePts = [];
+    for (let i = 0; i <= 64; i++) {
+      const ang = (i / 64) * Math.PI * 2;
+      basePts.push(new THREE.Vector3(Math.cos(ang), 0.02, Math.sin(ang)));
+    }
+    const baseEllipseMat = new THREE.LineBasicMaterial({ color: 0x184472, linewidth: 2 });
+    const baseEllipse = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(basePts),
+      baseEllipseMat
+    );
+    scene.add(baseEllipse);
+
+    // Función para sincronizar los colores de la escena 3D con el tema activo
+    function applyThreeTheme() {
+      const dark = isDarkMode();
+      scene.background = new THREE.Color(dark ? 0x020617 : 0xf8fafc);
+
+      scene.remove(gridHelper);
+      gridHelper = new THREE.GridHelper(22, 22, dark ? 0x334155 : 0xcbd5e1, dark ? 0x1e293b : 0xe2e8f0);
+      gridHelper.position.y = 0;
+      scene.add(gridHelper);
+
+      const accentHex = dark ? 0x38bdf8 : 0x184472;
+      hemiMat.color.setHex(accentHex);
+      hemiMat.opacity = dark ? 0.26 : 0.22;
+      wireMat.color.setHex(accentHex);
+      wireMat.opacity = dark ? 0.22 : 0.14;
+      baseEllipseMat.color.setHex(accentHex);
+
+      axisTLine.material.color.setHex(accentHex);
+      axisELine.material.color.setHex(dark ? 0x34d399 : 0x059669);
+      axisTauLine.material.color.setHex(dark ? 0xfbbf24 : 0xd97706);
+
+      scene.remove(lblT); scene.remove(lblE); scene.remove(lblTau);
+      lblT = makeTextSprite('t', dark ? '#38bdf8' : '#184472'); lblT.position.set(11.8, 0.2, 0); scene.add(lblT);
+      lblE = makeTextSprite('e', dark ? '#34d399' : '#059669'); lblE.position.set(0, 0.2, 11.8); scene.add(lblE);
+      lblTau = makeTextSprite('Δτ ≥ 0', dark ? '#fbbf24' : '#b45309'); lblTau.position.set(0, 11.8, 0); scene.add(lblTau);
+
+      dirLight.intensity = dark ? 0.9 : 0.65;
+    }
+
+    // Punto del episodio y segmento desde el origen
+    const pointMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.42, 20, 20),
+      new THREE.MeshPhongMaterial({ color: 0xe11d48 })
+    );
+    scene.add(pointMesh);
+
+    const vectorGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, 0)]);
+    const vectorLine = new THREE.Line(vectorGeo, new THREE.LineBasicMaterial({ color: 0xe11d48 }));
+    scene.add(vectorLine);
+
+    // Controles de rotación orbital (ratón + táctil)
+    let yaw = 0.72;
+    let pitch = 0.45;
+    let distance = 22;
+    let minDistance = 6;
+    let maxDistance = 60;
+    let targetY = 1.8;
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    function updateCamera() {
+      distance = Math.max(minDistance, Math.min(maxDistance, distance));
+      const x = distance * Math.cos(pitch) * Math.cos(yaw);
+      const y = distance * Math.sin(pitch) + targetY * 0.3;
+      const z = distance * Math.cos(pitch) * Math.sin(yaw);
+      camera.position.set(x, Math.max(y, 1.2), z);
+      camera.lookAt(0, targetY, 0);
+    }
+
+    function fitCameraToEllipsoid(a, b, c, resetAngles = false) {
+      const maxDim = Math.max(a, b, c, 5);
+      const fitDist = maxDim * 2.6; // ~26 units at a = b = c = 10
+      camera.far = Math.max(100, fitDist * 4);
+      camera.updateProjectionMatrix();
+      maxDistance = Math.max(60, fitDist * 2.2);
+      targetY = c * 0.25;
+      if (resetAngles) {
+        yaw = 0.72;
+        pitch = 0.45;
+      }
+      distance = fitDist;
+      updateCamera();
+    }
+
+    updateCamera();
+
+    threeContainer.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    window.addEventListener('pointerup', () => { isDragging = false; });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      yaw += dx * 0.009;
+      pitch = Math.max(0.08, Math.min(1.42, pitch + dy * 0.008));
+      updateCamera();
+    });
+
+    threeContainer.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      distance += e.deltaY * 0.02;
+      updateCamera();
+    }, { passive: false });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // 3. Corte transversal 2D (Canvas)
+    // =========================================================================
+    const sliceCanvas = document.getElementById('sliceCanvas');
+    const sCtx = sliceCanvas.getContext('2d');
+
+    function resizeCanvas2D() {
+      const rect = sliceCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      sliceCanvas.width = rect.width * dpr;
+      sliceCanvas.height = rect.height * dpr;
+      sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawSlice2D(a, b, c, t, e, tau, stateColor) {
+      resizeCanvas2D();
+      const dark = isDarkMode();
+      const w = sliceCanvas.getBoundingClientRect().width;
+      const h = sliceCanvas.getBoundingClientRect().height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxRange = 12;
+      const plotRadius = Math.min(w, h) * 0.44;
+      const scale = plotRadius / maxRange;
+
+      const tauFrac = (tau * tau) / (c * c);
+      const remEut = 0.85 - tauFrac;
+      const remLim = 1.0 - tauFrac;
+      const remMod = 2.25 - tauFrac;
+
+      // 1. Fondo dinámico de zonas extremas: Manía (rojo, e >= 0) y Depresión (azul, e < 0) para I > 2.25
+      sCtx.fillStyle = dark ? 'rgba(239, 68, 68, 0.28)' : 'rgba(220, 38, 38, 0.16)';
+      sCtx.fillRect(0, 0, w, cy);
+      sCtx.fillStyle = dark ? 'rgba(37, 99, 235, 0.30)' : 'rgba(29, 78, 216, 0.17)';
+      sCtx.fillRect(0, cy, w, h - cy);
+
+      // Helper para dibujar media elipse (superior o inferior)
+      function fillHalfEllipse(rx, ry, isTop, fillStyle) {
+        if (rx <= 0 || ry <= 0) return;
+        sCtx.save();
+        sCtx.beginPath();
+        sCtx.rect(0, isTop ? 0 : cy, w, isTop ? cy : h - cy);
+        sCtx.clip();
+        sCtx.beginPath();
+        sCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        sCtx.fillStyle = fillStyle;
+        sCtx.fill();
+        sCtx.restore();
+      }
+
+      // 2. Zonas intermedias: Hipomanía (naranja, e >= 0) y Subdepresión (celeste, e < 0) para 1.0 < I <= 2.25
+      if (remMod > 0) {
+        const modA = a * Math.sqrt(remMod) * scale;
+        const modB = b * Math.sqrt(remMod) * scale;
+        fillHalfEllipse(modA, modB, true, dark ? 'rgba(249, 115, 22, 0.24)' : 'rgba(249, 115, 22, 0.16)');
+        fillHalfEllipse(modA, modB, false, dark ? 'rgba(56, 189, 248, 0.24)' : 'rgba(14, 165, 233, 0.16)');
+      }
+
+      // 3. Zona eutímica completa (I <= 1.0)
+      if (remLim > 0) {
+        const limA = a * Math.sqrt(remLim) * scale;
+        const limB = b * Math.sqrt(remLim) * scale;
+        sCtx.beginPath();
+        sCtx.ellipse(cx, cy, limA, limB, 0, 0, Math.PI * 2);
+        sCtx.fillStyle = dark ? 'rgba(16, 185, 129, 0.28)' : 'rgba(16, 185, 129, 0.20)';
+        sCtx.fill();
+      }
+
+      // 4. Núcleo confortable de Eutimia (I <= 0.85)
+      if (remEut > 0) {
+        const eutA = a * Math.sqrt(remEut) * scale;
+        const eutB = b * Math.sqrt(remEut) * scale;
+        sCtx.beginPath();
+        sCtx.ellipse(cx, cy, eutA, eutB, 0, 0, Math.PI * 2);
+        sCtx.fillStyle = dark ? 'rgba(16, 185, 129, 0.18)' : 'rgba(16, 185, 129, 0.14)';
+        sCtx.fill();
+      }
+
+      // Cuadrícula ligera encima de los rellenos
+      sCtx.strokeStyle = dark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(100, 116, 139, 0.14)';
+      sCtx.lineWidth = 1;
+      for (let v = -10; v <= 10; v += 2.5) {
+        sCtx.beginPath();
+        sCtx.moveTo(cx + v * scale, 12);
+        sCtx.lineTo(cx + v * scale, h - 12);
+        sCtx.stroke();
+        sCtx.beginPath();
+        sCtx.moveTo(16, cy + v * scale);
+        sCtx.lineTo(w - 16, cy + v * scale);
+        sCtx.stroke();
+      }
+
+      // Elipse base (Δτ = 0, I = 1.0) discontinua
+      sCtx.save();
+      sCtx.strokeStyle = dark ? 'rgba(56, 189, 248, 0.55)' : 'rgba(24, 68, 114, 0.45)';
+      sCtx.lineWidth = 1.4;
+      sCtx.setLineDash([5, 5]);
+      sCtx.beginPath();
+      sCtx.ellipse(cx, cy, a * scale, b * scale, 0, 0, Math.PI * 2);
+      sCtx.stroke();
+      sCtx.restore();
+
+      // Contorno efectivo I = 1.0 para Δτ actual (frontera de Eutimia)
+      if (remLim > 0) {
+        const limA = a * Math.sqrt(remLim) * scale;
+        const limB = b * Math.sqrt(remLim) * scale;
+        sCtx.strokeStyle = dark ? '#34d399' : '#059669';
+        sCtx.lineWidth = 2.2;
+        sCtx.beginPath();
+        sCtx.ellipse(cx, cy, limA, limB, 0, 0, Math.PI * 2);
+        sCtx.stroke();
+      }
+
+      // Contorno interno de aviso I = 0.85 (sigue dentro de Eutimia)
+      if (remEut > 0) {
+        const eutA = a * Math.sqrt(remEut) * scale;
+        const eutB = b * Math.sqrt(remEut) * scale;
+        sCtx.save();
+        sCtx.strokeStyle = dark ? 'rgba(251, 191, 36, 0.7)' : 'rgba(217, 119, 6, 0.65)';
+        sCtx.lineWidth = 1.3;
+        sCtx.setLineDash([4, 4]);
+        sCtx.beginPath();
+        sCtx.ellipse(cx, cy, eutA, eutB, 0, 0, Math.PI * 2);
+        sCtx.stroke();
+        sCtx.restore();
+      }
+
+      // Ejes principales
+      sCtx.strokeStyle = dark ? '#64748b' : '#475569';
+      sCtx.lineWidth = 1.3;
+      sCtx.beginPath();
+      sCtx.moveTo(16, cy); sCtx.lineTo(w - 16, cy);
+      sCtx.moveTo(cx, 12); sCtx.lineTo(cx, h - 12);
+      sCtx.stroke();
+
+      // Etiquetas dinámicas de regiones
+      sCtx.textAlign = 'center';
+      sCtx.textBaseline = 'middle';
+      sCtx.font = '700 10px Inter, sans-serif';
+
+      // Eutimia
+      if (remEut > 0 && b * Math.sqrt(remEut) * scale >= 18) {
+        sCtx.fillStyle = dark ? '#a7f3d0' : '#065f46';
+        sCtx.fillText('EUTIMIA', cx, cy);
+      }
+
+      // Hipomanía y Subdepresión
+      if (remMod > 0) {
+        const innerR = remLim > 0 ? b * Math.sqrt(remLim) * scale : 0;
+        const outerR = b * Math.sqrt(remMod) * scale;
+        if (outerR - innerR >= 16) {
+          const midY = (innerR + outerR) / 2;
+          if (cy - midY > 14) {
+            sCtx.fillStyle = dark ? '#fed7aa' : '#9a3412';
+            sCtx.fillText('HIPOMANÍA', cx, cy - midY);
+          }
+          if (cy + midY < h - 14) {
+            sCtx.fillStyle = dark ? '#bae6fd' : '#0369a1';
+            sCtx.fillText('SUBDEPRESIÓN', cx, cy + midY);
+          }
+        }
+      }
+
+      // Manía (rojo) y Depresión (azul) en las esquinas
+      sCtx.font = '700 10px Inter, sans-serif';
+      sCtx.textAlign = 'left';
+      sCtx.fillStyle = dark ? '#fca5a5' : '#b91c1c';
+      sCtx.fillText('MANÍA', 18, 22);
+      sCtx.fillStyle = dark ? '#93c5fd' : '#1e40af';
+      sCtx.fillText('DEPRESIÓN', 18, h - 20);
+
+      // Etiquetas de ejes
+      sCtx.textAlign = 'left';
+      sCtx.fillStyle = dark ? '#cbd5e1' : '#334155';
+      sCtx.font = '600 11px Inter, sans-serif';
+      sCtx.fillText('t (+)', w - 42, cy - 10);
+      sCtx.fillText('t (−)', 18, cy - 10);
+      sCtx.fillText('e (+)', cx + 8, 22);
+      sCtx.fillText('e (−)', cx + 8, h - 18);
+
+      // Punto del episodio y línea desde el origen
+      const px = cx + t * scale;
+      const py = cy - e * scale;
+      sCtx.strokeStyle = stateColor.css;
+      sCtx.lineWidth = 1.8;
+      sCtx.beginPath();
+      sCtx.moveTo(cx, cy);
+      sCtx.lineTo(px, py);
+      sCtx.stroke();
+
+      sCtx.fillStyle = stateColor.css;
+      sCtx.beginPath();
+      sCtx.arc(px, py, 6.5, 0, Math.PI * 2);
+      sCtx.fill();
+      sCtx.strokeStyle = dark ? '#020617' : '#ffffff';
+      sCtx.lineWidth = 2;
+      sCtx.stroke();
+    }
+
+    // =========================================================================
+    // 4. Actualización general en tiempo real
+    // =========================================================================
+    function updateAll() {
+      const rawA = parseFloat(inputs.calA.value);
+      const rawB = parseFloat(inputs.calB.value);
+      const rawC = parseFloat(inputs.calC.value);
+
+      // Límite de seguridad para evitar división por cero
+      const a = Math.max(rawA, 0.5);
+      const b = Math.max(rawB, 0.5);
+      const c = Math.max(rawC, 0.5);
+
+      const t = parseFloat(inputs.epT.value);
+      const e = parseFloat(inputs.epE.value);
+      const tau = parseFloat(inputs.epTau.value);
+
+      // Etiquetas numéricas y anclas
+      document.getElementById('valA').textContent = rawA.toFixed(1);
+      document.getElementById('valB').textContent = rawB.toFixed(1);
+      document.getElementById('valC').textContent = rawC.toFixed(1);
+      const cap30 = rawA + rawB + rawC;
+      document.getElementById('capacity30Badge').textContent = `${cap30.toFixed(1)} / 30`;
+      document.getElementById('calTotal30').textContent = `${cap30.toFixed(1)} / 30`;
+      document.getElementById('anchorA').textContent = getAnchorText('a', rawA);
+      document.getElementById('anchorB').textContent = getAnchorText('b', rawB);
+      document.getElementById('anchorC').textContent = getAnchorText('c', rawC);
+
+      document.getElementById('valT').textContent = (t > 0 ? '+' : '') + t.toFixed(1);
+      document.getElementById('valE').textContent = (e > 0 ? '+' : '') + e.toFixed(1);
+      document.getElementById('valTau').textContent = tau.toFixed(1);
+      document.getElementById('sliceInfo').textContent = `Δτ = ${tau.toFixed(1)}`;
+
+      // Cálculo del índice I
+      const pT = (t * t) / (a * a);
+      const pE = (e * e) / (b * b);
+      const pTau = (tau * tau) / (c * c);
+      const index = pT + pE + pTau;
+      const total = index > 0 ? index : 1;
+
+      const pctT = Math.round((pT / total) * 100);
+      const pctE = Math.round((pE / total) * 100);
+      const pctTau = Math.round((pTau / total) * 100);
+
+      document.getElementById('indexValue').textContent = index.toFixed(2);
+      document.getElementById('contribTLabel').textContent = `${pT.toFixed(2)} (${index > 0 ? pctT : 0}%)`;
+      document.getElementById('contribELabel').textContent = `${pE.toFixed(2)} (${index > 0 ? pctE : 0}%)`;
+      document.getElementById('contribTauLabel').textContent = `${pTau.toFixed(2)} (${index > 0 ? pctTau : 0}%)`;
+
+      document.getElementById('barT').style.width = `${index > 0 ? pctT : 0}%`;
+      document.getElementById('barE').style.width = `${index > 0 ? pctE : 0}%`;
+      document.getElementById('barTau').style.width = `${index > 0 ? pctTau : 0}%`;
+
+      document.getElementById('formulaLive').innerHTML =
+        `I = (${t})²/${a}² + (${e})²/${b}² + ${tau}²/${c}²<br />` +
+        `I = ${pT.toFixed(2)} + ${pE.toFixed(2)} + ${pTau.toFixed(2)} = <strong>${index.toFixed(2)}</strong>`;
+
+      const state = getStateColor(index);
+      const badge = document.getElementById('statusBadge');
+      const dot = document.getElementById('statusDot');
+      const bar = document.getElementById('indexBar');
+      document.getElementById('statusText').textContent = state.label;
+      document.getElementById('statusHint').textContent = state.hint;
+      bar.style.width = `${Math.min(index * 100, 100)}%`;
+
+      // Clasificación dinámica del espectro afectivo según I y signo de e
+      const spec = getAffectiveSpectrum(index, e);
+      const specEl = document.getElementById('spectrumLabel');
+      specEl.textContent = spec.label;
+      specEl.className = `text-xs font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${spec.cls}`;
+
+      // Resaltar leyenda activa y actualizar tabla de probabilidades
+      updateLegendAndProbTable(index, e, spec.key);
+
+      // Etiquetas dinámicas para los extremos -10 y +10 del eje e según (a, b, c) y (t, Δτ)
+      const baseOther = (t * t) / (a * a) + (tau * tau) / (c * c);
+      const extremeIdx = baseOther + 100 / (b * b);
+      const posExt = getAffectiveSpectrum(extremeIdx, 10);
+      const negExt = getAffectiveSpectrum(extremeIdx, -10);
+      document.getElementById('epEPosLabel').textContent = `+10 ${posExt.label}`;
+      document.getElementById('epENegLabel').textContent = `−10 ${negExt.label}`;
+
+      // Actualizar escena 3D (X = t, Y = Δτ, Z = e)
+      hemiMesh.scale.set(a, c, b);
+      hemiWire.scale.set(a, c, b);
+      baseEllipse.scale.set(a, 1, b);
+
+      // Ajustar rango dinámico de cámara para que el semielipsoide sea siempre visible incluso en a=b=c=10
+      const maxDim = Math.max(a, b, c, 5);
+      const fitDist = maxDim * 2.6;
+      camera.far = Math.max(100, fitDist * 4);
+      camera.updateProjectionMatrix();
+      maxDistance = Math.max(60, fitDist * 2.2);
+      targetY = c * 0.25;
+      if (distance < fitDist * 0.95) {
+        distance = fitDist;
+      }
+      updateCamera();
+
+      pointMesh.position.set(t, tau, e);
+      pointMesh.material.color.setHex(state.hex);
+
+      const posAttr = vectorLine.geometry.getAttribute('position');
+      posAttr.setXYZ(0, 0, 0, 0);
+      posAttr.setXYZ(1, t, tau, e);
+      posAttr.needsUpdate = true;
+      vectorLine.material.color.setHex(state.hex);
+
+      // Actualizar gráfico 2D
+      drawSlice2D(a, b, c, t, e, tau, state);
+    }
+
+    // =========================================================================
+    // 5. Eventos y casos del paper
+    // =========================================================================
+    Object.values(inputs).forEach(el => el.addEventListener('input', updateAll));
+
+    document.querySelectorAll('button[data-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        inputs[btn.dataset.target].value = btn.dataset.val;
+        updateAll();
+      });
+    });
+
+    // Persona A (Esferoide): a=5, b=5, c=5 | t=-4, e=-3, Δτ=2
+    document.getElementById('btnCaseA').addEventListener('click', () => {
+      inputs.calA.value = 5; inputs.calB.value = 5; inputs.calC.value = 5;
+      inputs.epT.value = -4; inputs.epE.value = -3; inputs.epTau.value = 2;
+      updateAll();
+    });
+
+    // Persona B (Elipsoide): a=8, b=6, c=5 | t=-4, e=-3, Δτ=2
+    document.getElementById('btnCaseB').addEventListener('click', () => {
+      inputs.calA.value = 8; inputs.calB.value = 6; inputs.calC.value = 5;
+      inputs.epT.value = -4; inputs.epE.value = -3; inputs.epTau.value = 2;
+      updateAll();
+    });
+
+    // Restablecer parámetros neutros: a=b=c=5 | t=e=Δτ=0
+    document.getElementById('btnResetValues').addEventListener('click', () => {
+      inputs.calA.value = 5; inputs.calB.value = 5; inputs.calC.value = 5;
+      inputs.epT.value = 0; inputs.epE.value = 0; inputs.epTau.value = 0;
+      updateAll();
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      const a = Math.max(parseFloat(inputs.calA.value), 0.5);
+      const b = Math.max(parseFloat(inputs.calB.value), 0.5);
+      const c = Math.max(parseFloat(inputs.calC.value), 0.5);
+      fitCameraToEllipsoid(a, b, c, true);
+    });
+
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      const root = document.documentElement;
+      const nowDark = !root.classList.contains('dark');
+      root.classList.toggle('dark', nowDark);
+      localStorage.setItem('euthymic-theme', nowDark ? 'dark' : 'light');
+      updateThemeButtonLabel();
+      applyThreeTheme();
+      updateAll();
+    });
+
+    window.addEventListener('resize', () => {
+      const w = threeContainer.clientWidth;
+      const h = threeContainer.clientHeight;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+      updateAll();
+    });
+
+    window.onload = function () {
+      updateThemeButtonLabel();
+      applyThreeTheme();
+      updateAll();
+      animate();
+    };
+  </script>
+</body>
+</html>
