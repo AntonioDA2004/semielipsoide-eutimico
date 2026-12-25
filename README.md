@@ -1,11 +1,11 @@
 # Semielipsoide Eutímico
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25641530.svg)](https://doi.org/10.5281/zenodo.25641530)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25641529.svg)](https://doi.org/10.5281/zenodo.25641529)
 
 Simulador interactivo 3D/2D y formalización geométrica del **Modelo del Semielipsoide Eutímico** (regulación emocional personalizada y temporal).
 
 * **Simulador interactivo (3D / 2D):** https://antonioda2004.github.io/semielipsoide-eutimico/
-* **Paper oficial (Zenodo DOI):** https://doi.org/10.5281/zenodo.25641530
+* **Paper oficial (Zenodo DOI):** https://doi.org/10.5281/zenodo.25641529
 
 ---
 
@@ -38,7 +38,7 @@ Los semiejes $(a, b, c)$ son los márgenes máximos individuales de tolerancia, 
 
 ## Cómo citar
 
-> De Angelis, A. (2026). *El Modelo del Semielipsoide Eutímico: Una formalización geométrica personalizada y temporal de la regulación emocional*. Zenodo. https://doi.org/10.5281/zenodo.25641530
+> De Angelis, A. (2026). *El Modelo del Semielipsoide Eutímico: Una formalización geométrica personalizada y temporal de la regulación emocional*. Zenodo. https://doi.org/10.5281/zenodo.25641529
 
 ## Licencia
 
