@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Si utilizas este modelo o el simulador interactivo, por favor cítalo como se indica a continuación."
+title: "El Modelo del Semielipsoide Eutímico: Una formalización geométrica personalizada y temporal de la regulación emocional"
+authors:
+  - family-names: "De Angelis"
+    given-names: "Antonio"
+    orcid: "https://orcid.org/0009-0004-5003-4265"
+version: 1.0.0
+date-released: 2026-12-25
+doi: "10.5281/zenodo.25641530"
+url: "https://antonioda2004.github.io/semielipsoide-eutimico/"
+repository-code: "https://github.com/AntonioDA2004/semielipsoide-eutimico"
+license: MIT
+keywords:
+  - regulación emocional
+  - eutimia
+  - modelo geométrico
+  - psicometría
+  - semielipsoide
+  - simulador interactivo
