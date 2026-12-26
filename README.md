@@ -1,6 +1,6 @@
 # Semielipsoide Eutímico
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25656918.svg)](https://doi.org/10.5281/zenodo.25656918)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25658989.svg)](https://doi.org/10.5281/zenodo.25658989)
 
 Simulador interactivo 3D/2D y formalización geométrica del **Modelo del Semielipsoide Eutímico** (regulación emocional personalizada y temporal).
 
