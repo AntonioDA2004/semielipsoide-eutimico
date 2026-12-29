@@ -5,7 +5,7 @@
 Simulador interactivo 3D/2D y formalización geométrica del **Modelo del Semielipsoide Eutímico** (regulación emocional personalizada y temporal).
 
 * **Simulador interactivo (3D / 2D):** https://antonioda2004.github.io/semielipsoide-eutimico/
-* **Paper oficial (Zenodo DOI):** https://doi.org/10.5281/zenodo.25641529
+* **Paper oficial (Zenodo DOI):** https://doi.org/10.5281/zenodo.25658989
 
 ---
 
