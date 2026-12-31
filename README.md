@@ -15,34 +15,27 @@ Simulador interactivo 3D/2D y formalización geométrica del **Modelo del Semiel
 
 El modelo representa el estado afectivo y la estabilidad emocional mediante una desigualdad cuadrática tridimensional. Las tres dimensiones comparten la capacidad de regulación definida por el semielipsoide:
 
-$$
-\frac{t^2}{a^2}
-+
-\frac{e^2}{b^2}
-+
-\frac{(\Delta\tau)^2}{c^2}
-\leq 1
-$$
+```text
+t²/a² + e²/b² + (Δτ)²/c² ≤ 1
+```
 
 | Variable | Significado | Interpretación |
 |---|---|---|
-| $t$ | Tranquilidad | $t > 0$: calma o relajación; $t < 0$: nerviosismo o activación tensa |
-| $e$ | Estado emocional / valencia | $e > 0$: bienestar o felicidad; $e < 0$: tristeza o malestar |
-| $\Delta\tau$ | Duración | Tiempo consecutivo que se mantiene el desvío afectivo; $\Delta\tau \geq 0$ |
+| t | Tranquilidad | t > 0: calma o relajación; t < 0: nerviosismo o activación tensa |
+| e | Estado emocional / valencia | e > 0: bienestar o felicidad; e < 0: tristeza o malestar |
+| Δτ | Duración | Tiempo consecutivo que se mantiene el desvío afectivo; Δτ ≥ 0 |
 
-Los semiejes $(a,b,c)$ son los márgenes máximos individuales de tolerancia. Se calibran en una escala de $0$ a $10$, con anclas cualitativas equidistantes:
+Los semiejes (a, b, c) son los márgenes máximos individuales de tolerancia. Se calibran en una escala de 0 a 10, con anclas cualitativas equidistantes:
 
-$$
-0,\quad 2.5,\quad 5,\quad 7.5,\quad 10
-$$
+**0 · 2.5 · 5 · 7.5 · 10**
 
 ## Métricas principales
 
 | Métrica | Definición |
 |---|---|
-| Índice de carga eutímica, $I$ | Evalúa si el episodio está dentro de eutimia ($I \leq 1.0$), en el borde ($0.85 \leq I \leq 1.0$) o fuera de equilibrio ($I > 1.0$) |
-| Capacidad total de regulación, $C_{\text{total}}$ | Suma directa de los semiejes: $C_{\text{total}} = a+b+c$, con $C_{\text{total}} \in [0,30]$ |
-| Espectro afectivo probabilístico | Distribución dinámica que suma $100\%$ entre cinco estados: **Depresión, Subdepresión, Eutimia, Hipomanía y Manía**, según $I$ y el signo de $e$ |
+| Índice de carga eutímica, I | Evalúa si el episodio está dentro de eutimia (I ≤ 1.0), en el borde (0.85 ≤ I ≤ 1.0) o fuera de equilibrio (I > 1.0) |
+| Capacidad total de regulación, C_total | Suma directa de los semiejes: C_total = a + b + c, con C_total dentro de [0, 30] |
+| Espectro afectivo probabilístico | Distribución dinámica que suma 100% entre cinco estados: **Depresión, Subdepresión, Eutimia, Hipomanía y Manía**, según I y el signo de e |
 
 ## Contenido del repositorio
 
