@@ -2,35 +2,52 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25658989.svg)](https://doi.org/10.5281/zenodo.25658989)
 
-Simulador interactivo 3D/2D y formalización geométrica del **Modelo del Semielipsoide Eutímico** (regulación emocional personalizada y temporal).
+Simulador interactivo 3D/2D y formalización geométrica del **Modelo del Semielipsoide Eutímico**, una propuesta para representar la regulación emocional de forma personalizada y temporal.
 
-* **Simulador interactivo (3D / 2D):** https://antonioda2004.github.io/semielipsoide-eutimico/
-* **Paper oficial (Zenodo DOI):** https://doi.org/10.5281/zenodo.25658989
+| Recurso | Enlace |
+|---|---|
+| Simulador interactivo | [Abrir en 3D / 2D](https://antonioda2004.github.io/semielipsoide-eutimico/) |
+| Paper oficial | [Ver publicación en Zenodo](https://doi.org/10.5281/zenodo.25658989) |
 
 ---
 
 ## Descripción del modelo
 
-El modelo representa el estado afectivo y la estabilidad emocional mediante una desigualdad cuadrática tridimensional que asume una **capacidad de regulación compartida** entre sus dimensiones:
+El modelo representa el estado afectivo y la estabilidad emocional mediante una desigualdad cuadrática tridimensional. Las tres dimensiones comparten la capacidad de regulación definida por el semielipsoide:
 
-$$\frac{t^2}{a^2} + \frac{e^2}{b^2} + \frac{(\Delta\tau)^2}{c^2} \le 1$$
+$$
+\frac{t^2}{a^2}
++
+\frac{e^2}{b^2}
++
+\frac{(\Delta\tau)^2}{c^2}
+\leq 1
+$$
 
-* **$t$ (Tranquilidad):** $t > 0$ calma o relajación; $t < 0$ nerviosismo o activación tensa.
-* **$e$ (Estado emocional / valencia):** $e > 0$ bienestar o felicidad; $e < 0$ tristeza o malestar.
-* **$\Delta\tau \ge 0$ (Duración):** tiempo consecutivo que se mantiene el desvío afectivo (al ser no negativa, la región forma un *semielipsoide*).
+| Variable | Significado | Interpretación |
+|---|---|---|
+| $t$ | Tranquilidad | $t > 0$: calma o relajación; $t < 0$: nerviosismo o activación tensa |
+| $e$ | Estado emocional / valencia | $e > 0$: bienestar o felicidad; $e < 0$: tristeza o malestar |
+| $\Delta\tau$ | Duración | Tiempo consecutivo que se mantiene el desvío afectivo; $\Delta\tau \geq 0$ |
 
-Los semiejes $(a, b, c)$ son los márgenes máximos individuales de tolerancia, calibrados en una escala de $0$ a $10$ con anclas cualitativas equidistantes ($0, 2.5, 5, 7.5, 10$).
+Los semiejes $(a,b,c)$ son los márgenes máximos individuales de tolerancia. Se calibran en una escala de $0$ a $10$, con anclas cualitativas equidistantes:
+
+$$
+0,\quad 2.5,\quad 5,\quad 7.5,\quad 10
+$$
 
 ## Métricas principales
 
-* **Índice de carga eutímica ($I$):** evalúa si el episodio se encuentra dentro de eutimia ($I \le 1.0$), en el borde ($0.85 \le I \le 1.0$) o fuera de equilibrio ($I > 1.0$).
-* **Capacidad total de regulación ($C_{\text{total}}$):** suma directa de los semiejes calibrados ($a + b + c \in [0, 30]$).
-* **Espectro afectivo probabilístico:** distribución dinámica que suma $100\%$ a lo largo de cinco estados (*Depresión, Subdepresión, Eutimia, Hipomanía y Manía*) según $I$ y el signo de $e$.
+| Métrica | Definición |
+|---|---|
+| Índice de carga eutímica, $I$ | Evalúa si el episodio está dentro de eutimia ($I \leq 1.0$), en el borde ($0.85 \leq I \leq 1.0$) o fuera de equilibrio ($I > 1.0$) |
+| Capacidad total de regulación, $C_{\text{total}}$ | Suma directa de los semiejes: $C_{\text{total}} = a+b+c$, con $C_{\text{total}} \in [0,30]$ |
+| Espectro afectivo probabilístico | Distribución dinámica que suma $100\%$ entre cinco estados: **Depresión, Subdepresión, Eutimia, Hipomanía y Manía**, según $I$ y el signo de $e$ |
 
 ## Contenido del repositorio
 
-* `index.html` — Simulador web interactivo (renderizado 3D con Three.js y corte transversal 2D en tiempo real).
-* Documento PDF del artículo técnico (también disponible permanentemente en Zenodo).
+- [`index.html`](index.html) — Simulador web interactivo con renderizado 3D mediante Three.js y corte transversal 2D en tiempo real.
+- Documento PDF del artículo técnico, disponible también en Zenodo.
 
 ## Autor
 
